@@ -21,12 +21,14 @@ MediaTek SPI 引擎、GPIO 驱动或时钟驱动，这些由板级仓库通过�
 主机需要下发的面板固件放在 `firmware/`，该文件是专有二进制，不受 MIT 许可覆盖。
 来源与边界见 `NOTICE`。
 
-## 状态
+## 当前状态（已在 `merlinx` 真机验证）
 
-- 协议层、触摸核心、HID 快照：已有主机测试覆盖。
-- XNU 探针：已用 macOS `Kernel.framework` 头文件做语法检查，但尚未链接进真实
-  XNU 构建。它需要在 XNU 源码树或板级 kext 构建中编译。
-- 硬件：本仓库尚未在真机上验证。Bring-up 分阶段进行，默认关闭。
+- **iOS 16.7.16（`20H392`）**：已在 [UniXNU-merlinx](https://github.com/Dracen-W/UniXNU-merlinx) 中完成端到端真机验证——SPI0 PRAM 固件下载（`stage 3/3 err 0`、`id8719 ver10`）与实时多点 `FTS-HID` 上报稳定运行 340 秒以上（0 内核 panic、0 Respring）。
+- **全面屏手势与 DVFS 协作**：`FtsHid` 触点快照由主仓库 `package/MerlinxHidInput.cpp` 消费，补齐 iOS 16 `Touch Valid (0x47)` 与 `kIOHIDDigitizerEventFromEdgeTip`（`0x800`）边缘手势标志以支持 Home Indicator / 多任务上滑，并在触点按下时触发 CPU/GPU DVFS 提频。
+- **iPadOS 17.7.11（`21H461`）**：已真机验证可用（早期基线）。
+- **宿主机单元测试**：协议层、触摸核心与 HID 快照持续由 `./Test/run.sh` 覆盖。
+- **统一配置项（`CONFIG_XNU_DW_FOCALTECH_*`）**：参数见 [`configs/example.config`](configs/example.config)（`SPI_HZ`、`SPI_CS`、`RESET_GPIO`、`IRQ_GPIO`、`X_MAX`、`Y_MAX`、`MAX_POINTS`、`SWAP_XY`、`INVERT_X`、`INVERT_Y`），由 `UniXNU-merlinx/configs/merlinx-iOS16.7.config` 统一覆写。
+- **后续计划（Step 4）**：通过 `fts_board_irq_wait`（MT6768 GPIO1 EINT）将触摸上报从轮询切换为纯中断推送，进一步降低跟手延迟。
 
 ## 文档
 

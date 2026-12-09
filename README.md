@@ -1,13 +1,6 @@
-# FocalTechTouch-FT8719
+# FocalTechTouch-FT8719 (UniXNU FT8719 Touch Driver)
 
-> **Status (2026-11-23)**
-> - **iPadOS 17.7.11 (`21H461`)**: Confirmed working on hardware (SPI0 firmware download + real-time HID touch injection), **not yet fully stress-tested**.
-> - **iOS 16.7.16 (`20H392`)**: Confirmed working on hardware (`stage 3/3 err 0`, `id8719 ver10`, live touch frames delivered).
-> - **Unified Config**: See [`configs/example.config`](configs/example.config) for `CONFIG_XNU_DW_FOCALTECH_*` parameters (`SPI_HZ`, `SPI_CS`, `RESET_GPIO`, `IRQ_GPIO`, `X_MAX`, `Y_MAX`, `MAX_POINTS`, `SWAP_XY`, `INVERT_X`, `INVERT_Y`), overridden by `UniXNU-merlinx/configs/merlinx-iOS16.7.config`.
-
-# UniXNU FT8719 FocalTech Touch
-
-[English](README.md) | [简体中文](README.zh-CN.md)
+English | [简体中文](README.zh-CN.md)
 
 An MIT-licensed, board-agnostic host driver for the FocalTech FT8719 touch
 controller, written for XNU and wired for the merlinx board (Redmi Note 9 4G,
@@ -30,14 +23,14 @@ clock driver. The board repository supplies those through weak symbols.
 The panel firmware that the host has to load is in `firmware/`; it is
 proprietary and not covered by the MIT license. See `NOTICE` for provenance.
 
-## Status
+## Status (Hardware-Verified on `merlinx`)
 
-- Protocol, touch core and HID snapshot: covered by host tests.
-- XNU probe: syntax-checked against the macOS `Kernel.framework` headers, but
-  not yet linked into a real XNU build. It must be built inside the XNU source
-  tree or the board's kernel-extension build.
-- Hardware: not validated in this repository. Bring-up is staged and off by
-  default.
+- **iOS 16.7.16 (`20H392`)**: Hardware-verified end-to-end inside [UniXNU-merlinx](https://github.com/Dracen-W/UniXNU-merlinx) — SPI0 PRAM firmware download (`stage 3/3 err 0`, `id8719 ver10`), real-time multi-touch `FTS-HID` reporting across 340 s+ runs with 0 kernel panics and 0 Resprings.
+- **iPhone X Full-Screen Gestures & DVFS Cooperation**: `FtsHid` snapshots are consumed by `UniXNU-merlinx/package/MerlinxHidInput.cpp`, which supplies iOS 16 `Touch Valid (0x47)` + `kIOHIDDigitizerEventFromEdgeTip` (`0x800`) edge flags for Home Indicator / App Switcher swipes and triggers CPU/GPU touch-down DVFS boost.
+- **iPadOS 17.7.11 (`21H461`)**: Confirmed working on hardware (legacy baseline).
+- **Host Unit Tests**: Protocol, touch core, and HID snapshot remain covered by `./Test/run.sh`.
+- **Unified Config (`CONFIG_XNU_DW_FOCALTECH_*`)**: See [`configs/example.config`](configs/example.config) (`SPI_HZ`, `SPI_CS`, `RESET_GPIO`, `IRQ_GPIO`, `X_MAX`, `Y_MAX`, `MAX_POINTS`, `SWAP_XY`, `INVERT_X`, `INVERT_Y`), overridden by `UniXNU-merlinx/configs/merlinx-iOS16.7.config`.
+- **Next Step (Step 4)**: Switch from polling mode to pure interrupt-driven touch delivery via `fts_board_irq_wait` (MT6768 GPIO1 EINT) to further cut touch-to-display latency.
 
 ## Documentation
 
